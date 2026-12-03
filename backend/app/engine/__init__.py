@@ -1,0 +1,1 @@
+"""Mesin domain untuk analisis dan desain pencahayaan."""

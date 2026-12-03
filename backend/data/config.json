@@ -1,0 +1,29 @@
+{
+  "_catatan": "Semua angka asumsi aplikasi ada di berkas ini. Ubah angkanya, simpan, lalu muat ulang halaman (tanpa build). Hati-hati: tanda koma, kutip, dan kurung harus tetap lengkap. Gunakan titik untuk desimal (0.8, bukan 0,8).",
+  "params": {
+    "llf": 0.8,
+    "cu": 0.6,
+    "reflection_k": 0.1,
+    "grid_m": 0.25,
+    "dim_min_power_f": 0.1,
+    "default_beam_deg": 120,
+    "default_power_factor": 0.9,
+    "max_drop_percent": 5
+  },
+  "cable": {
+    "_catatan": "r_ohm_per_km: kunci = penampang kabel tembaga (mm²), nilai = resistansi (ohm/km, 20 °C). Menambah baris di sini otomatis menambah pilihan ukuran kabel di layar. Nilai R belum diverifikasi; X adalah asumsi.",
+    "r_ohm_per_km": {
+      "1.5": 12.1,
+      "2.5": 7.41,
+      "4": 4.61,
+      "6": 3.08,
+      "10": 1.83
+    },
+    "x_ohm_per_km": 0.08
+  },
+  "cost": {
+    "_catatan": "Nilai awal jam pakai per hari dan hari per bulan untuk proyek baru.",
+    "hours_per_day": 8,
+    "days_per_month": 30
+  }
+}
