@@ -11,33 +11,36 @@ def calculate_energy(design: dict, tariffs: dict, lamp_rows: list[dict]) -> tupl
     Tarif manual diprioritaskan; jika kosong, tarif dipilih dari katalog tarif. Hasil
     biaya dasar berasal dari `perhitungan.cost.energy_cost` dan dilengkapi metadata tarif.
     """
-    energy = None
     cost_input = design.get("cost") or {}
     rate = cost_input.get("rp_per_kwh")
-    tariff_label = None
     tariff_id = cost_input.get("tariff_id")
-    if tariff_id and tariff_id in tariffs["tariffs"]:
-        tariff_label = tariffs["tariffs"][tariff_id]["label"]
+    tariff = tariffs["tariffs"].get(tariff_id)
+    if tariff:
         if rate is None:
-            rate = tariffs["tariffs"][tariff_id]["rp_per_kwh"]
+            rate = tariff["rp_per_kwh"]
     if rate is None:
-        reason = "Golongan tarif atau tarif manual belum diisi."
-    elif not lamp_rows:
-        reason = "Belum ada lampu."
-    elif any(row["watt"] is None for row in lamp_rows):
-        reason = "Ada lampu yang dayanya kosong di katalog."
-    else:
-        try:
-            rate = float(rate)
-            hours = float(cost_input.get("hours_per_day", 0))
-            days = float(cost_input.get("days_per_month", 30))
-        except (TypeError, ValueError):
-            raise DesignError("Tarif, jam per hari, dan hari per bulan harus berupa angka.") from None
-        energy = cost_mod.energy_cost([row["watt"] for row in lamp_rows], hours, days, rate)
-        energy["tariff_id"] = tariff_id
-        energy["tariff_label"] = tariff_label
-        energy["tariff_period"] = tariffs.get("period") if tariff_label else None
-        energy["tariff_effective_from"] = tariffs.get("effective_from") if tariff_label else None
-        energy["tariff_effective_to"] = tariffs.get("effective_to") if tariff_label else None
-        reason = ""
-    return energy, reason
+        return None, "Golongan tarif atau tarif manual belum diisi."
+    if not lamp_rows:
+        return None, "Belum ada lampu."
+    if any(row["watt"] is None for row in lamp_rows):
+        return None, "Ada lampu yang dayanya kosong di katalog."
+
+    try:
+        rate = float(rate)
+        hours = float(cost_input.get("hours_per_day", 0))
+        days = float(cost_input.get("days_per_month", 30))
+    except (TypeError, ValueError):
+        raise DesignError("Tarif, jam per hari, dan hari per bulan harus berupa angka.") from None
+
+    # Hitung konsumsi energi dan biaya dari daya lampu serta lama pemakaian.
+    energy = cost_mod.energy_cost([row["watt"] for row in lamp_rows], hours, days, rate)
+    # Sertakan tarif dan masa berlakunya agar sumber biaya bisa ditampilkan di hasil.
+    energy.update({
+        "tariff_id": tariff_id,
+        "tariff_label": tariff["label"] if tariff else None,
+        "tariff_period": tariffs.get("period") if tariff else None,
+        "tariff_effective_from": tariffs.get("effective_from") if tariff else None,
+        "tariff_effective_to": tariffs.get("effective_to") if tariff else None,
+    })
+    # String kosong menandakan perhitungan berhasil tanpa alasan penghambat.
+    return energy, ""
